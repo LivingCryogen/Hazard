@@ -3,12 +3,13 @@
 <head>
     <meta charset="utf-8" />
     <!-- Eager fetching for global summary .json-->
-    <link rel="preload" as="fetch" crossorigin href="snapshots/globalsummary.json">
+    <link rel="preload" as="fetch" crossorigin href="snapshots/globalsummary.json"> <!-- href value must match GLOBAL_SUMMARY_PATH from config.js -->
 
-    <script src="statviewinit.js"></script>
     <title>Statistics Browser</title>
     <link rel="stylesheet" href="stats.css">
-    <script src="statview.js" type="module"></script>
+    <link rel="modulepreload" href="./JS/config.js" />
+    <link rel="modulepreload" href="./JS/data.js" />
+    <script src="./JS/main.js" type="module"></script>
 </head>
 <body>
     <h2>Game and Player Statistics</h2>
@@ -30,7 +31,6 @@
     </div>
 
     <!-- TEMPLATES -->
-
     <template id="session-detail">
         <article class="session-detail">
             <header>
