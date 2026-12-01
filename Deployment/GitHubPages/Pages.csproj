@@ -47,8 +47,4 @@
     </Content>
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="wwwroot\Cloudflare\JS\views\" />
-  </ItemGroup>
-
 </Project>
