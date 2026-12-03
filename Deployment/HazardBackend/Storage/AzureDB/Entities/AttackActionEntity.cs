@@ -11,7 +11,6 @@ public class AttackActionEntity
     public Guid InstallID { get; set; }
     
     // Data
-    public bool IsDemo { get; set; } = false;
     public string SourceTerritory { get; set; } = string.Empty;
     public string TargetTerritory { get; set; } = string.Empty;
     public string DefenderName { get; set; } = string.Empty;

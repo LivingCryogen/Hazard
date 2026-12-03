@@ -26,6 +26,11 @@ public class GameStatsDbContext(DbContextOptions<GameStatsDbContext> options) : 
         modelBuilder.Entity<PlayerIdentityEntity>()
             .HasKey(entity => new { entity.Name, entity.InstallId });
 
+        // Allow fast lookup by PlayerId (public id)
+        modelBuilder.Entity<PlayerIdentityEntity>()
+            .HasIndex(e => e.PlayerId)
+            .IsUnique();
+
         modelBuilder.Entity<GameSessionPlayerEntity>()
             .HasKey(entity => new { entity.GameId, entity.PlayerName, entity.InstallId });
 

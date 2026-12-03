@@ -4,6 +4,7 @@ using HazardBackend.DTOs;
 using HazardBackend.Middleware;
 using HazardBackend.Requests;
 using HazardBackend.Services;
+using HazardBackend.Services.DbProjector;
 using HazardBackend.Storage;
 using HazardBackend.Storage.AzureDB;
 using HazardBackend.Storage.AzureDB.Context;

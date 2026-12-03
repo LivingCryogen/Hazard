@@ -11,7 +11,6 @@ public class ClaimActionEntity
     public Guid InstallID { get; set; }
 
     // Data
-    public bool IsDemo { get; set; } = false;
     public string ClaimedTerritory { get; set; } = string.Empty;
 
     public GameSessionEntity GameSession { get; set; } = null!; // Navigation property for EF

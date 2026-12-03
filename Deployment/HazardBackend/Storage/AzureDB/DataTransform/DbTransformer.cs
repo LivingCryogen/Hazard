@@ -312,7 +312,6 @@ public class DbTransformer(GameStatsDbContext context, ILogger<DbTransformer> lo
         {
             InstallId = installId,
             GameId = sessionDto.Id,
-            IsDemo = false,
             Version = sessionDto.Version,
             StartTime = sessionDto.StartTime,
             EndTime = sessionDto.EndTime,
@@ -335,13 +334,6 @@ public class DbTransformer(GameStatsDbContext context, ILogger<DbTransformer> lo
         {
             logger.LogError("Game Session Update failed. Provided Game ID {dtoID} did not match existing Entity Game ID {entityID}.",
                 oldSession.InstallId, sessionDto.InstallId);
-            return false;
-        }
-
-        if (oldSession.IsDemo)
-        {
-            logger.LogWarning("Game Session Update was called on a demo Entity: {gameID} on install {install}", oldSession.GameId, oldSession.InstallId);
-            errors.Add($"GSE Update was called on a Demo Entity with game ID {oldSession.GameId} and install ID '{oldSession.InstallId}'.");
             return false;
         }
 
@@ -462,7 +454,6 @@ public class DbTransformer(GameStatsDbContext context, ILogger<DbTransformer> lo
             GameId = gameID,
             InstallID = installID,
             ActionId = dto.ActionId,
-            IsDemo = false,
             PlayerName = playerNumToNameMap.TryGetValue(dto.Player, out string? claimer) && !string.IsNullOrEmpty(claimer)
                 ? claimer
                 : throw new InvalidDataException($"Player {dto.Player} not found in number to name map."),
@@ -476,7 +467,6 @@ public class DbTransformer(GameStatsDbContext context, ILogger<DbTransformer> lo
             GameId = gameID,
             InstallID = installID,
             ActionId = dto.ActionId,
-            IsDemo = false,
             PlayerName = playerNumToNameMap.TryGetValue(dto.Player, out string? attacker) && !string.IsNullOrEmpty(attacker)
                 ? attacker
                 : throw new InvalidDataException($"Player {dto.Player} not found in number to name map."),
@@ -502,7 +492,6 @@ public class DbTransformer(GameStatsDbContext context, ILogger<DbTransformer> lo
             GameId = gameID,
             InstallID = installID,
             ActionId = dto.ActionId,
-            IsDemo = false,
             PlayerName = playerNumToNameMap.TryGetValue(dto.Player, out string? mover) && !string.IsNullOrEmpty(mover)
                 ? mover
                 : throw new InvalidDataException($"Player {dto.Player} not found in number to name map."),
@@ -518,7 +507,6 @@ public class DbTransformer(GameStatsDbContext context, ILogger<DbTransformer> lo
             GameId = gameID,
             InstallID = installID,
             ActionId = dto.ActionId,
-            IsDemo = false,
             PlayerName = playerNumToNameMap.TryGetValue(dto.Player, out string? trader) && !string.IsNullOrEmpty(trader)
                 ? trader
                 : throw new InvalidDataException($"Player {dto.Player} not found in number to name map."),
@@ -535,7 +523,6 @@ public class DbTransformer(GameStatsDbContext context, ILogger<DbTransformer> lo
             GameId = gameID,
             InstallId = installID,
             FromActionId = dto.FromActionId,
-            IsDemo = false,
             Continent = dto.Continent,
             FromClaim = fromClaim,
             PrevOwner = dto.PrevOwner == -1 
@@ -582,7 +569,6 @@ public class DbTransformer(GameStatsDbContext context, ILogger<DbTransformer> lo
         {
             InstallId = installId,
             Name = playerName,
-            IsDemo = false
         };
     }
 
@@ -591,7 +577,6 @@ public class DbTransformer(GameStatsDbContext context, ILogger<DbTransformer> lo
         return new PlayerStatsEntity()
         {
             InstallId = installId,
-            IsDemo = false,
             FirstGameStarted = sessionDto.StartTime,
             FirstGameCompleted = sessionDto.EndTime != null
                         ? sessionDto.EndTime : null,
@@ -653,12 +638,6 @@ public class DbTransformer(GameStatsDbContext context, ILogger<DbTransformer> lo
                 playerName, playerStats.Name);
             errors.Add($"Fetch Error for PSE. PSE with name {playerStats.Name} and install ID '{playerStats.InstallId}' was not found.");
             return false;
-        }
-
-        if (playerStats.IsDemo)
-        {
-            logger.LogWarning("Player Stats Update was called on a demo Entity: {name} on install {install}", playerStats.Name, playerStats.InstallId);
-            errors.Add($"PSE Updated a Demo Entity with name {playerStats.Name} and install ID '{playerStats.InstallId}'.");
         }
 
         try
@@ -790,8 +769,7 @@ public class DbTransformer(GameStatsDbContext context, ILogger<DbTransformer> lo
         {
             GameId = gameId,
             InstallId = installId,
-            PlayerName = playerName,
-            IsDemo = false
+            PlayerName = playerName
         };
     }
 

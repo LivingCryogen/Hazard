@@ -11,7 +11,6 @@ public class MoveActionEntity
     public Guid InstallID { get; set; }
 
     // Data
-    public bool IsDemo { get; set; } = false;
     public string SourceTerritory { get; set; } = string.Empty;
     public string TargetTerritory { get; set; } = string.Empty;
     public bool MaxAdvanced { get; set; } = false;

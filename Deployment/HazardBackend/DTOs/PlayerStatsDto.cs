@@ -3,7 +3,6 @@
 public record PlayerStatsDto(
     Guid InstallId,
     string Name,
-    bool IsDemo,
     int GamesStarted,
     int GamesCompleted,
     int GamesWon,

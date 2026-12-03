@@ -7,7 +7,6 @@ public class AcquiredContinentEventEntity
     public int FromActionId { get; set; }
 
     // Data
-    public bool IsDemo { get; set; } = false;
     public string Continent { get; set; } = string.Empty;
     public string? PrevOwner { get; set; } = null;  
     public bool FromClaim { get; set; } = false;

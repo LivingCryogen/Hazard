@@ -6,8 +6,8 @@ public class PlayerIdentityEntity
     public Guid InstallId { get; set; }
     public string Name { get; set; } = string.Empty;
 
-    // Data
-    public bool IsDemo { get; set; }
+    // Public Id
+    public Guid PlayerId { get; set; } = Guid.NewGuid();
 
     // Navigation property for EF
     public PlayerStatsEntity? PlayerStats { get; set; }

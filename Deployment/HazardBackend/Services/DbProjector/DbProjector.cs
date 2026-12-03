@@ -1,12 +1,20 @@
 ﻿using HazardBackend.Storage.AzureDB.Context;
 using Microsoft.EntityFrameworkCore;
 
-namespace HazardBackend.Services;
+namespace HazardBackend.Services.DbProjector;
 
 internal class DbProjector(IDbContextFactory<GameStatsDbContext> dbcFactory)
 {
 
     private readonly IDbContextFactory<GameStatsDbContext> _dbcFactory = dbcFactory;
+
+    private static readonly BoardDef[] LeaderBoards =
+        [
+            new("wins",      "Wins",        r => r.GamesWon),
+            new("winPct",    "Win %",       r => r.WinPct,        RequiresMinGames: true),
+            new("conquests", "Conquests",   r => r.Conquests),
+            ...
+        ];
 
     internal async Task<IResult> TakeSnapshotsAsync(Guid updatedSessionID)
     {

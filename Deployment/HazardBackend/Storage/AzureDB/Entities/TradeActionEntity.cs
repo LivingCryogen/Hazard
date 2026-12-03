@@ -11,7 +11,6 @@ public class TradeActionEntity
     public Guid InstallID { get; set; }
 
     // Data
-    public bool IsDemo { get; set; } = false;
     public string CardTargets { get; set; } = string.Empty;
     public int TradeValue { get; set; } = 0;
     public int OccupiedBonus { get; set; } = 0;

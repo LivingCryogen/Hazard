@@ -8,8 +8,6 @@ public class PlayerStatsEntity
     public Guid InstallId { get; set; }
     public string Name { get; set; } = string.Empty;
 
-    public bool IsDemo { get; set; } = false;
-
     // Aggregate Player Stats
     public int GamesStarted { get; set; } = 0;
     public int GamesCompleted { get; set; } = 0;

@@ -7,7 +7,6 @@ public class GameSessionEntity
 
     // Data
     public Guid InstallId { get; set; }
-    public bool IsDemo { get; set; } = false;
 
     // Properties from GameSession model
     public int Version { get; set; }
