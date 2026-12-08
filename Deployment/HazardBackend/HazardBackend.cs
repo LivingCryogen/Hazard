@@ -1,5 +1,4 @@
 using Azure.Core;
-using HazardBackend.DbQueries;
 using HazardBackend.DTOs;
 using HazardBackend.Middleware;
 using HazardBackend.Requests;
@@ -17,6 +16,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.Channels;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Configuration;
@@ -105,8 +105,9 @@ namespace HazardBackend
             builder.Services.AddSingleton<BanService>();
             builder.Services.AddSingleton<RequestHandler>();
             builder.Services.AddDbContext<GameStatsDbContext>(options => options.UseAzureSql(builder.Configuration.GetConnectionString("AzDbConnectionString")));
+            builder.Services.AddSingleton(Channel.CreateUnbounded<Guid>()); // Thread-safe async queue for passing off work, eg. from Sync-Stats to DbProjector
             builder.Services.AddScoped<DbTransformer>();
-            builder.Services.AddScoped<DbProjector>();
+            builder.Services.AddHostedService<DbProjector>();
             builder.Services.AddLogging();
             return builder.Build();
         }
@@ -114,33 +115,31 @@ namespace HazardBackend
         // Apply any pending database migrations
         private static void GetAndApplyMigrations(WebApplication app)
         {
-            using (var scope = app.Services.CreateScope())
+            using var scope = app.Services.CreateScope();
+            var logger = scope.ServiceProvider.GetRequiredService<ILogger<HazardBackend>>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<GameStatsDbContext>();
+
+            try
             {
-                var logger = scope.ServiceProvider.GetRequiredService<ILogger<HazardBackend>>();
-                var dbContext = scope.ServiceProvider.GetRequiredService<GameStatsDbContext>();
+                var pendingMigrations = dbContext.Database.GetPendingMigrations();
 
-                try
+                if (pendingMigrations.Any())
                 {
-                    var pendingMigrations = dbContext.Database.GetPendingMigrations();
-
-                    if (pendingMigrations.Any())
-                    {
-                        logger.LogInformation("Applying {Count} pending migrations: {Migrations}",
-                            pendingMigrations.Count(),
-                            string.Join(", ", pendingMigrations));
-                        dbContext.Database.Migrate();
-                        logger.LogInformation("Database migrations applied successfully");
-                    }
-                    else
-                    {
-                        logger.LogInformation("Database is up to date - no migrations needed");
-                    }
+                    logger.LogInformation("Applying {Count} pending migrations: {Migrations}",
+                        pendingMigrations.Count(),
+                        string.Join(", ", pendingMigrations));
+                    dbContext.Database.Migrate();
+                    logger.LogInformation("Database migrations applied successfully");
                 }
-                catch (Exception ex)
+                else
                 {
-                    logger.LogError(ex, "Failed to check/apply database migrations: {Message}", ex.Message);
-                    // Don't crash on first-time connection issues, but log clearly
+                    logger.LogInformation("Database is up to date - no migrations needed");
                 }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to check/apply database migrations: {Message}", ex.Message);
+                // Don't crash on first-time connection issues, but log clearly
             }
         }
 
@@ -190,14 +189,12 @@ namespace HazardBackend
                     statusCode: StatusCodes.Status422UnprocessableEntity);
             }
 
+            // Transform Database with new session data
             Guid installID = sessionData.InstallId;
             try
             {
                 await transformer.TransformFromSessionDto(sessionData);
 
-                await snapshotProjector.TakeSnapshotsAsync(sessionData.Id);
-
-                context.Response.StatusCode = StatusCodes.Status200OK;
                 await context.Response.WriteAsync("Sync completed successfully!");
             }
             catch (ArgumentException argEx)
@@ -234,6 +231,20 @@ namespace HazardBackend
                 context.Response.StatusCode = StatusCodes.Status500InternalServerError;
                 await context.Response.WriteAsync("An unexpected error occurred.");
             }
+
+            // Take and Upload Db Snapshots to Cloudflare site
+            try
+            {
+                await snapshotProjector.TakeSnapshotsAsync(sessionData.Id);
+
+                await context.Response.WriteAsync("Snapshots uploaded successfully!");
+            }
+            catch ()
+            {
+
+            }
+
+            context.Response.StatusCode = StatusCodes.Status200OK;
         }
 
         //private static async Task<Results<Ok<List<BaseDto>>, ProblemHttpResult>> DatabaseRequest(
